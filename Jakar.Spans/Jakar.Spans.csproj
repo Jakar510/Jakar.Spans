@@ -7,13 +7,13 @@
 		<!-- Types stay in the Jakar.Extensions namespace, as every package split out of Jakar.Extensions does (MigrationPlan.md); Jakar.Extensions forwards them here. -->
 		<RootNamespace>Jakar.Extensions</RootNamespace>
 		<AssemblyName>Jakar.Spans</AssemblyName>
-		<Version>10.1.0</Version>
+		<Version>10.1.1</Version>
 		<Title>Jakar.Spans</Title>
 		<PackageId>Jakar.Spans</PackageId>
 		<Authors>Tyler Stegmaier</Authors>
 		<Description>Dependency-free, allocation-free span primitives: ValueStringBuilder (UTF-16), ValueUtf8Builder (UTF-8) and ValueSpanReader&lt;T&gt;.</Description>
 		<PackageTags>span stackalloc ValueStringBuilder utf8 zero-allocation aot</PackageTags>
-		<PackageReleaseNotes>10.1.0: initial release. ValueStringBuilder and Sizes moved out of Jakar.Extensions 10.10 (type-forwarded, so existing binaries keep working); new ValueUtf8Builder and ValueSpanReader&lt;T&gt;.</PackageReleaseNotes>
+		<PackageReleaseNotes>10.1.1: built with optimizations (10.1.0 was published from a Debug build, so the JIT ran it unoptimized); no API changes. 10.1.0: initial release. ValueStringBuilder and Sizes moved out of Jakar.Extensions 10.10 (type-forwarded, so existing binaries keep working); new ValueUtf8Builder and ValueSpanReader&lt;T&gt;.</PackageReleaseNotes>
 		<PackageIcon>icon.png</PackageIcon>
 		<PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
@@ -43,4 +43,8 @@
 		<None Include="..\LICENSE.txt" Pack="true" PackagePath="\" Visible="false" />
 		<None Include="README.md" Pack="true" PackagePath="\" />
 	</ItemGroup>
+	<!-- 10.1.0 was published from a Debug build. Packing anything but Release is an error, so it can't happen again. -->
+	<Target Name="RequireReleasePack" BeforeTargets="GenerateNuspec" Condition="'$(Configuration)' != 'Release'">
+		<Error Text="Jakar.Spans packages must be packed in Release (dotnet pack -c Release); this is $(Configuration)." />
+	</Target>
 </Project>
