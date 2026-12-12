@@ -1,6 +1,6 @@
 name: Publish
 
-# Every push to master runs CI, packs Jakar.Spans and pushes it to nuget.org. A version that's already there is skipped,
+# Every push to master (and to a release/* maintenance branch, such as release/10.1 for .NET 10) runs CI, packs Jakar.Spans and pushes it to nuget.org. A version that's already there is skipped,
 # so a release is a commit that bumps <Version> in Jakar.Spans/Jakar.Spans.csproj (<.NET major>.<library major>.<library minor>).
 #
 # nuget.org Trusted Publishing (no stored API key): the repository needs
@@ -10,7 +10,7 @@ name: Publish
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, 'release/**' ]
   workflow_dispatch:
 
 concurrency:

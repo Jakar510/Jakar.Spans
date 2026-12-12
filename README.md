@@ -21,7 +21,7 @@ Versions are **`<.NET major>.<library major>.<library minor>`**:
 | Library major | Breaking changes: removed or changed public API. |
 | Library minor | New features and fixes that don't break existing code. |
 
-A new package starts at `<.NET major>.1.0`, so Jakar.Spans started at 10.1.0 and moved to .NET 11 as 11.1.0. Projects still on .NET 10 keep using 10.1.0.
+A new package starts at `<.NET major>.1.0`, so Jakar.Spans started at 10.1.0 and moved to .NET 11 as 11.1.0. Projects still on .NET 10 use 10.1.1 (from the `release/10.1` branch); avoid 10.1.0, which was published from a Debug build and runs unoptimized.
 
 ## License
 
