@@ -200,4 +200,21 @@ public class ValueSpanReader_Tests : Assert
         this.AreEqual(0,   reader.Position);
         this.AreEqual('a', reader.Peek());
     }
+
+
+    // ─── .NET 11: white space ────────────────────────────────────────────────
+
+    [Test] public void SkipWhiteSpace_And_TryReadToWhiteSpace_SplitWords()
+    {
+        ValueSpanReader<char> reader = new(" \t key\u00A0value");
+        this.AreEqual(3, reader.SkipWhiteSpace());
+
+        this.IsTrue(reader.TryReadToWhiteSpace(out ReadOnlySpan<char> key));
+        this.AreEqual("key", key.ToString());
+        this.AreEqual(1,     reader.SkipWhiteSpace());
+
+        this.IsFalse(reader.TryReadToWhiteSpace(out _)); // no white space left: nothing consumed
+        this.AreEqual("value", reader.Remaining.ToString());
+        this.AreEqual(0,       reader.SkipWhiteSpace());
+    }
 }

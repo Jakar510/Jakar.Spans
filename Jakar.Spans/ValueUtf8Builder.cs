@@ -124,6 +124,10 @@ public ref struct ValueUtf8Builder : IUtf8SpanFormattable, ISpanFormattable, IDi
     }
 
 
+    /// <summary> The offset of the first invalid UTF-8 sequence in the content, or -1 if it is all valid. Raw bytes (<see cref="Append(ReadOnlySpan{byte})"/>) aren't validated when appended: this checks them. </summary>
+    [Pure] public readonly int IndexOfInvalidUtf8() => Utf8.IndexOfInvalidSubsequence(Values);
+
+
     [Pure] public readonly ReadOnlySpan<byte> AsSpan()                       => __bytes[..__length];
     [Pure] public readonly ReadOnlySpan<byte> Slice( int start )             => __bytes[start..__length];
     [Pure] public readonly ReadOnlySpan<byte> Slice( int start, int length ) => __bytes[..__length].Slice(start, length);
@@ -236,6 +240,22 @@ public ref struct ValueUtf8Builder : IUtf8SpanFormattable, ISpanFormattable, IDi
         return ref this;
     }
 
+    /// <summary> Inserts <paramref name="value"/> encoded as UTF-8 (1 to 4 bytes) at <paramref name="index"/> (0..<see cref="Length"/>). </summary>
+    [UnscopedRef] public ref ValueUtf8Builder Insert( int index, Rune value )
+    {
+        if ( value.IsAscii ) { return ref Insert(index, (byte)value.Value); }
+
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)index, (uint)__length, nameof(index));
+
+        int count = value.Utf8SequenceLength;
+        if ( __length > __bytes.Length - count ) { Grow(count); }
+
+        __bytes[index..__length].CopyTo(__bytes[( index + count )..]);
+        value.EncodeToUtf8(__bytes.Slice(index, count));
+        __length += count;
+        return ref this;
+    }
+
 
     // ─── Append: UTF-8 ───────────────────────────────────────────────────────
 
@@ -282,6 +302,14 @@ public ref struct ValueUtf8Builder : IUtf8SpanFormattable, ISpanFormattable, IDi
     [MethodImpl(MethodImplOptions.AggressiveInlining)] [UnscopedRef] public ref ValueUtf8Builder Append( char value )
     {
         if ( char.IsAscii(value) ) { return ref Append((byte)value); }
+
+        return ref AppendNonAscii(value);
+    }
+
+    /// <summary> Appends <paramref name="value"/> encoded as UTF-8 (1 to 4 bytes). Unlike <see cref="Append(char)"/>, this covers code points outside the BMP. </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] [UnscopedRef] public ref ValueUtf8Builder Append( Rune value )
+    {
+        if ( value.IsAscii ) { return ref Append((byte)value.Value); }
 
         return ref AppendNonAscii(value);
     }
@@ -400,6 +428,10 @@ public ref struct ValueUtf8Builder : IUtf8SpanFormattable, ISpanFormattable, IDi
                         ? result
                         : Rune.ReplacementChar;
 
+        return ref AppendNonAscii(rune);
+    }
+    [MethodImpl(MethodImplOptions.NoInlining)] [UnscopedRef] private ref ValueUtf8Builder AppendNonAscii( Rune rune )
+    {
         EnsureCapacity(__length + rune.Utf8SequenceLength);
         __length += rune.EncodeToUtf8(__bytes[__length..]);
         return ref this;
