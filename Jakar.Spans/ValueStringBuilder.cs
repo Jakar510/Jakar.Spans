@@ -166,6 +166,28 @@ public ref struct ValueStringBuilder : ISpanFormattable, IDisposable
 
         return ref this;
     }
+
+    /// <summary> Removes leading and trailing white space (<see cref="char.IsWhiteSpace(char)"/>). </summary>
+    [UnscopedRef] public ref ValueStringBuilder TrimWhiteSpace() => ref TrimEndWhiteSpace().TrimStartWhiteSpace();
+
+    /// <summary> Removes trailing white space (<see cref="char.IsWhiteSpace(char)"/>). </summary>
+    [UnscopedRef] public ref ValueStringBuilder TrimEndWhiteSpace()
+    {
+        __length = Values.LastIndexOfAnyExceptWhiteSpace() + 1; // -1 (all white space) empties the builder
+        return ref this;
+    }
+
+    /// <summary> Removes leading white space (<see cref="char.IsWhiteSpace(char)"/>). </summary>
+    [UnscopedRef] public ref ValueStringBuilder TrimStartWhiteSpace()
+    {
+        int index = Values.IndexOfAnyExceptWhiteSpace();
+
+        RemoveStart(index < 0
+                        ? __length
+                        : index);
+
+        return ref this;
+    }
     private void RemoveStart( int count )
     {
         if ( count <= 0 ) { return; }
@@ -226,6 +248,21 @@ public ref struct ValueStringBuilder : ISpanFormattable, IDisposable
         __chars[index..__length].CopyTo(__chars[( index + count )..]);
         value.CopyTo(__chars[index..]);
         __length += count;
+        return ref this;
+    }
+
+    /// <summary> Inserts <paramref name="value"/> at <paramref name="index"/> (0..<see cref="Length"/>) as UTF-16: one char, or a surrogate pair outside the BMP. </summary>
+    [UnscopedRef] public ref ValueStringBuilder Insert( int index, Rune value )
+    {
+        if ( value.IsBmp ) { return ref Insert(index, (char)value.Value); }
+
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)index, (uint)__length, nameof(index));
+
+        if ( __length > __chars.Length - 2 ) { Grow(2); }
+
+        __chars[index..__length].CopyTo(__chars[( index + 2 )..]);
+        value.EncodeToUtf16(__chars.Slice(index, 2));
+        __length += 2;
         return ref this;
     }
 
@@ -296,6 +333,14 @@ public ref struct ValueStringBuilder : ISpanFormattable, IDisposable
         value.CopyTo(__chars[pos..]);
         __length = pos + value.Length;
         return ref this;
+    }
+
+    /// <summary> Appends <paramref name="value"/> as UTF-16: one char, or a surrogate pair outside the BMP. </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] [UnscopedRef] public ref ValueStringBuilder Append( Rune value )
+    {
+        if ( value.IsBmp ) { return ref Append((char)value.Value); }
+
+        return ref AppendSupplementary(value);
     }
 
 
@@ -766,6 +811,14 @@ public ref struct ValueStringBuilder : ISpanFormattable, IDisposable
 
         value.CopyTo(__chars[__length..]);
         __length += value.Length;
+    }
+
+
+    [MethodImpl(MethodImplOptions.NoInlining)] [UnscopedRef] private ref ValueStringBuilder AppendSupplementary( Rune value )
+    {
+        EnsureCapacity(__length + 2);
+        __length += value.EncodeToUtf16(__chars[__length..]);
+        return ref this;
     }
 
 

@@ -3,6 +3,7 @@
 using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 
 
 
@@ -351,5 +352,33 @@ public class ValueStringBuilder_Tests : Assert
                                                             ? this
                                                             : null;
         public string Format( string? format, object? arg, IFormatProvider? formatProvider ) => $"#{arg}";
+    }
+
+
+    // ─── .NET 11: Rune / white space ─────────────────────────────────────────
+
+    [Test] public void Append_Rune_WritesBmpAndSurrogatePairs()
+    {
+        ValueStringBuilder sb = new(stackalloc char[2]); // forces the supplementary path to grow
+        sb.Append(new Rune('a')).Append(new Rune(0x1F600)).Append(new Rune('€'));
+        this.AreEqual("a\U0001F600€", sb.ToString());
+    }
+
+    [Test] public void Insert_Rune_WritesBmpAndSurrogatePairs()
+    {
+        using ValueStringBuilder sb = new(stackalloc char[3]);
+        sb.Append("ac").Insert(1, new Rune(0x1F600)).Insert(0, new Rune('_'));
+        this.AreEqual("_a\U0001F600c", sb.Values.ToString());
+        Throws<ArgumentOutOfRangeException>(static () => new ValueStringBuilder("ab".AsSpan()).Insert(3, new Rune(0x1F600)));
+    }
+
+    [Test] public void TrimWhiteSpace_RemovesUnicodeWhiteSpace()
+    {
+        using ValueStringBuilder sb = new(" \t\u00A0a b\r\n".AsSpan());
+        this.AreEqual("a b\r\n", sb.TrimStartWhiteSpace().Values.ToString());
+        this.AreEqual("a b",     sb.TrimEndWhiteSpace().Values.ToString());
+
+        using ValueStringBuilder blank = new(" \t ".AsSpan());
+        this.AreEqual(0, blank.TrimWhiteSpace().Length);
     }
 }

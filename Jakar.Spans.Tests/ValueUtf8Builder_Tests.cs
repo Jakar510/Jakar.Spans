@@ -212,4 +212,31 @@ public class ValueUtf8Builder_Tests : Assert
         this.AreEqual(3, written);
         this.AreEqual(0, sb.Capacity);
     }
+
+
+    // ─── .NET 11: Rune / validation ──────────────────────────────────────────
+
+    [Test] public void Append_Rune_EncodesEveryLength()
+    {
+        ValueUtf8Builder sb = new(stackalloc byte[1]);
+        sb.Append(new Rune('a')).Append(new Rune('é')).Append(new Rune('€')).Append(new Rune(0x1F600));
+        this.AreEqual("aé€\U0001F600", sb.ToString());
+    }
+
+    [Test] public void Insert_Rune_EncodesInPlace()
+    {
+        using ValueUtf8Builder sb = new(stackalloc byte[4]);
+        sb.Append("ac"u8).Insert(1, new Rune(0x1F600)).Insert(0, new Rune('_')).Insert(0, new Rune('€'));
+        this.AreEqual("€_a\U0001F600c", Encoding.UTF8.GetString(sb.Values));
+    }
+
+    [Test] public void IndexOfInvalidUtf8_FindsRawInvalidBytes()
+    {
+        using ValueUtf8Builder sb = new(16);
+        sb.Append("ok"u8);
+        this.AreEqual(-1, sb.IndexOfInvalidUtf8());
+
+        sb.Append((byte)0xFF).Append("!"u8);
+        this.AreEqual(2, sb.IndexOfInvalidUtf8());
+    }
 }

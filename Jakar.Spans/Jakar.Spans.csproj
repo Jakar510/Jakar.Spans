@@ -1,19 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<!-- Types stay in the Jakar.Extensions namespace, as every package split out of Jakar.Extensions does (MigrationPlan.md); Jakar.Extensions forwards them here. -->
 		<RootNamespace>Jakar.Extensions</RootNamespace>
 		<AssemblyName>Jakar.Spans</AssemblyName>
-		<Version>10.1.0</Version>
+		<Version>11.1.0</Version>
 		<Title>Jakar.Spans</Title>
 		<PackageId>Jakar.Spans</PackageId>
 		<Authors>Tyler Stegmaier</Authors>
 		<Description>Dependency-free, allocation-free span primitives: ValueStringBuilder (UTF-16), ValueUtf8Builder (UTF-8) and ValueSpanReader&lt;T&gt;.</Description>
 		<PackageTags>span stackalloc ValueStringBuilder utf8 zero-allocation aot</PackageTags>
-		<PackageReleaseNotes>10.1.0: initial release. ValueStringBuilder and Sizes moved out of Jakar.Extensions 10.10 (type-forwarded, so existing binaries keep working); new ValueUtf8Builder and ValueSpanReader&lt;T&gt;.</PackageReleaseNotes>
+		<PackageReleaseNotes>11.1.0: targets .NET 11 (use 10.1.0 on .NET 10). New: Append(Rune) and Insert(int, Rune) on ValueStringBuilder and ValueUtf8Builder; ValueStringBuilder.TrimWhiteSpace / TrimStartWhiteSpace / TrimEndWhiteSpace; ValueUtf8Builder.IndexOfInvalidUtf8; ValueSpanReader&lt;char&gt;.SkipWhiteSpace and TryReadToWhiteSpace. 10.1.0: initial release. ValueStringBuilder and Sizes moved out of Jakar.Extensions 10.10 (type-forwarded, so existing binaries keep working); new ValueUtf8Builder and ValueSpanReader&lt;T&gt;.</PackageReleaseNotes>
 		<PackageIcon>icon.png</PackageIcon>
 		<PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
